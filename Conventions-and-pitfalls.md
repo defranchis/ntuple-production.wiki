@@ -37,7 +37,7 @@ EF = ALEPH energy flow (`RecoParticles`, type in `ParticleID.type`); RP = RecoPa
 
 - 0 charged hadron, 1 electron, 2 muon, 3 track of an ALEPH V0, 4 photon, 5 neutral hadron, 7 LCAL, 8 SiCAL; 6 never occurs. [code](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer.h#L549-L553)
 - Type 3 is neither hadron nor lepton (it includes conversion electrons); a "charged hadron" requirement (type 0) drops it.
-- The electron (1) and muon (2) types appear only above about 1 GeV. According to the documentation **the electron type cuts on the wire dE/dx** [docs]; in the τ simulation no such cut is visible, under study [preliminary].
+- The electron (1) and muon (2) types appear only above about 1 GeV. [measured] **The electron type uses no dE/dx**, only ECAL shower shapes [code]; selecting on EF types reshapes the momentum spectrum and leaves only small dE/dx correlations at fixed momentum [measured]: [Ztautau one prong, section 1](Ztautau-one-prong#1-what-the-ef-types-use-no-dedx).
 - LCAL and SiCAL objects (7, 8) are poorly simulated and noisy in some data runs; stage1 leaves them out of its analysis particles. [code]
 
 ## Photons and other neutral objects
@@ -59,6 +59,8 @@ Details on the [dE/dx](dEdx) page.
 - Error code 5 (expected value 0) for low-momentum K and p; 3 runs without calibration (error code 4), vetoed by the run list.
 - The ALEPH lepton-pair MINI tapes Y14268 have no pad dE/dx.
 - In simulation, check whether ALPHA would use QDEDXM or the detector simulation for your tapes (TPC simulation version).
+- **Pull calibration differs between data and simulation** for lepton tracks in two-track events (data: Bhabha, μ-pair and τ-like events; simulation: τ pairs): robust width of the wire pulls (half the 16–84 % range) 0.86–0.94 in data, 1.16–1.20 in simulation; median electron pull_e (wire pull for the electron hypothesis, `trk_dEdx_wires_pull_ele`) about 0 in data, +0.4 to +0.7 in simulation. A fraction beyond a fixed pull cut is therefore not comparable between data and simulation. [measured; cause not studied]
+- **Unphysical very low dE/dx in data:** 0.1–0.6 % of the tracks above 2 GeV (depending on EF type; events with ≤ 4 charged particles) have a wire dE/dx of about 0.15 MIP (pull_e < −10), spread over 124 runs; the simulation has none. [measured; cause not studied]
 
 ## Truth (simulation)
 

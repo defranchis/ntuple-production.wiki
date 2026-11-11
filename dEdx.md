@@ -44,7 +44,7 @@ Reading them for a PF candidate or a finder leg: `trk_dEdx_*[pfcand_trackIdx]`, 
 
 **K⁰_S example, per daughter** — `ks_trk{1,2}_dEdx_{wires,pads}_*` and `ks_trk{1,2}_dEdx_wiresQDEDXM_*`, the same members as `trk_dEdx_*`. [docs: [Kspipi_example.py docstring](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/Kspipi_example.py#L56-L111)]
 
-**Z → ττ example, per prong** — the example in preparation writes the same members as `trk_dEdx_*`; it will be linked from [Ztautau one prong](Ztautau-one-prong#6-getting-started).
+**Z → ττ example, per prong** — [`Ztautau_example.py`](https://github.com/defranchis/ntuple-production/blob/31404cc9e58a8be882bf49f174836dd0d838cec9/src/Ztautau_example.py) (fork branch `ztautau_example`) writes `trk_dEdx_{wires,pads}_*` and, in simulation, `trk_dEdx_wiresQDEDXM_*` with the members of stage1's `trk_dEdx_*`, as arrays of size 2: one entry for the prong of each thrust hemisphere. [docs: its docstring] See [Ztautau one prong](Ztautau-one-prong#6-getting-started).
 
 **Older branches on main (dummy 1 GeV hypothesis)** [code]:
 
@@ -79,7 +79,7 @@ Simulation adds `trackDedx(dEdxWiresQDEDXMPID, _dEdxWiresQDEDXMPID_parameters, T
 
 ## The energy-flow electron type and dE/dx
 
-According to the ALEPH documentation the energy-flow electron type (`ParticleID.type` = 1) is the ALEPH electron ID, which cuts on the wire dE/dx (NIM A 360 (1995) 481, Sec. 6); selecting on an energy-flow charged type would then bias the wire dE/dx. In the τ simulation no such cut is visible; this is under study. See [Ztautau one prong](Ztautau-one-prong#1-why-the-ef-types-may-bias-dedx).
+The energy-flow electron type (`ParticleID.type` = 1) uses no dE/dx, only ECAL shower shapes; the wire dE/dx cut R_I > −2.5 of NIM A 360 (1995) 481, Sec. 6, belongs to ALPHA's lepton selection QSELEP. [code] Selecting on energy-flow types reshapes the momentum spectrum and leaves only small dE/dx correlations at fixed momentum. [measured] Details and figures: [Ztautau one prong, section 1](Ztautau-one-prong#1-what-the-ef-types-use-no-dedx).
 
 ## Data and simulation
 
@@ -89,4 +89,5 @@ According to the ALEPH documentation the energy-flow electron type (`ParticleID.
 - In data, the pad dE/dx of protons lies +0.7 to +1.1 σ off the expectation.
 - The simulated pads have 2–3 times more entries above 10 × MIP than the data.
 - Pions from Z → ττ: data above simulation from about 2 GeV ([CERN summer-student report on the dE/dx calibration](https://repository.cern/records/smjdr-yya06)).
+- Lepton tracks in two-track events: pull widths and the electron pull offset differ between data and simulation, see [Conventions and pitfalls](Conventions-and-pitfalls#dedx).
 - The ALEPH lepton-pair Mini-DST tapes Y14268 carry no pad bank (pad error code 2 for every track; wires fine). [measured]

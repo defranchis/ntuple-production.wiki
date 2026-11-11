@@ -1,4 +1,4 @@
-Instructions for a 1994 Z → ττ selection in which **both taus decay to one charged particle**, with electrons, muons and charged pions told apart **without the energy-flow particle types**, and for a study of the dE/dx bias those types introduce.
+Instructions for a 1994 Z → ττ selection in which **both taus decay to one charged particle**, with electrons, muons and charged pions told apart **without the energy-flow particle types**, and for a study of what selecting on those types does to the dE/dx and momentum distributions (section 1).
 
 Code links point to [aleph-flavour-lab/ntuple-production](https://github.com/aleph-flavour-lab/ntuple-production) at commit [`f20412e`](https://github.com/aleph-flavour-lab/ntuple-production/tree/f20412e283789d17f74eb181471408344d2f1f65) (main, 2026-11-05). General material is on two companion pages: [Tracks, PF candidates and truth](Tracks-PF-candidates-and-truth) and [dE/dx](dEdx).
 
@@ -6,22 +6,31 @@ Code links point to [aleph-flavour-lab/ntuple-production](https://github.com/ale
 
 | Term | Meaning |
 |---|---|
-| EF | ALEPH energy flow; every reconstructed particle (`RecoParticles`) carries an EF type in `ParticleID.type` |
+| EF | ALEPH energy flow (ALPHA package ENFLW); every reconstructed particle (`RecoParticles`) carries an EF type in `ParticleID.type` (section 1) |
 | PF candidate | an EF object as written by stage1 (`pfcand_*` branches) |
 | ALPHA | ALEPH analysis package; the converter calls its routines for dE/dx and truth matching |
 | KBESTM | ALPHA's best track → MC-particle match |
 | MINI / POT | ALEPH Mini-DST / full reconstruction output, the converter inputs |
-| R_I, R_T, R_L | ALEPH electron estimators: dE/dx, transverse and longitudinal shower shape |
+| R_I, R_T, R_L | ALEPH electron estimators: wire dE/dx (R_I), transverse and longitudinal ECAL shower shape (R_T, R_L) |
+| JULIA, QSELEP | ALEPH reconstruction program; ALPHA's lepton-selection routine (the cuts of NIM A 360 Sec. 6) |
+| pull_h | (measured wire dE/dx − expectation for hypothesis h) / resolution, h = e, μ, π, K, p (ALPHA) |
 | NIM A 360 | ALEPH performance paper, Nucl. Instrum. Meth. A 360 (1995) 481 (preprint CERN-PPE/94-170) |
 
-## 1. Why the EF types may bias dE/dx
+## 1. What the EF types use (no dE/dx)
 
 - Each charged EF object is labelled charged hadron (type 0), electron (1), muon (2) or track of an ALEPH V0 (3). [code](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer.h#L549-L553)
-- **Electron (type 1):** according to the ALEPH documentation this is the ALEPH electron ID, which combines calorimeter shower shapes with a cut on the wire dE/dx (estimator R_I > −2.5). [docs: NIM A 360 Sec. 6 and 10] If so, requiring or vetoing type 1 cuts on the wire dE/dx, and type 0 ("neither e nor μ") is biased as well.
-- **Being checked:** in the τ simulation the electron type shows no visible cut on the wire dE/dx stored in the files (`dEdxWiresPID`). Why, and whether data behave differently, is under study; this section will be updated. [preliminary]
-- **Muon (type 2):** HCAL tube pattern and muon chambers, no dE/dx. [docs: NIM A 360 Sec. 7]
-- The documented R_I uses wire samples only, so the pad dE/dx is the natural cross-check. [docs; inferred]
-- Lepton types appear only above about 1 GeV. [docs: [Kspipi_example.py docstring](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/Kspipi_example.py#L56-L64)]
+- **Electron (type 1):** a track with p ≥ 0.8 GeV (in practice about 1 GeV [measured]), not taken by the muon identification, whose ECAL shower passes JULIA's tight electron hypothesis, built from R_T and R_L only. **No dE/dx enters**, neither wires nor pads. [code: ALPHA `enfl/partid.F`, `enfl/crefol.F`; JULIA `eident.F`; MINI `mineit.F`] The type is read from the Mini-DST; in the simulation ALPHA recomputes it for some events during the conversion, with the same code. [code: ALPHA `pack/qfill.F`]
+- **Muon (type 2):** ALPHA's muon identification QMUIDO (HCAL tube pattern, muon-chamber hits), applied before the electron hypothesis. [code: `enfl/partid.F`; docs: NIM A 360 Sec. 7]
+- NIM A 360 Sec. 10 says the energy-flow electrons are identified "as described in Section 6"; the code uses only the shower-shape estimators. The wire dE/dx cut R_I > −2.5 of Sec. 6 belongs to QSELEP. [docs; code: ALPHA `qlep/qselep.F`]
+- **What selecting on EF types does:** it selects on the calorimeter response, and since the fraction of pions labelled electron depends on momentum (Figure 1a), it reshapes the momentum spectrum of a pion sample. At fixed momentum the dE/dx of type-1 and type-0 pions differs only slightly: type-1 pions sit about 0.2 σ lower and have about three times the tail above +6 σ (Figure 1b, c). [measured, τ simulation]
+- Data behave like the simulation: in hadronic events the share of pion-like tracks labelled electron agrees with the simulation within about 0.2 percentage points where the statistics allow, and it does not collapse when the pion selection moves deeper below the electron band, as it would with a dE/dx cut (Figure 2, left). [measured]
+
+![EF type 1 and wire dE/dx in the τ simulation](images/ef_electron_type_tau_mc.png)
+*Figure 1. τ simulation (ZM4000.86–88), true charged pions of EF type 0 or 1. (a) Fraction of EF type 1 vs momentum; (b) fraction with pull_e < −2.5, type 0 vs type 1, momentum bins 0.8–2–3–5–8–12–20–46 GeV; (c) pull_e at 5–12 GeV.* [measured]
+
+![EF type 1 and wire dE/dx in hadronic events, data and simulation](images/ef_electron_type_hadronic_data_mc.png)
+*Figure 2. 1994 data (Y15224.10–19) and Z → qq simulation (ZM4212.39–44), events with ≥ 5 charged particles. Left: share of EF type 1 among pion-like tracks (|pull_π| < 2.5, pull_e < X) for three values of X; bins with fewer than 50 tracks omitted. Right: pull_e of all EF type-1 tracks above 2 GeV. The data pulls are narrower than the simulated ones ([dE/dx calibration](Conventions-and-pitfalls#dedx)).* [measured]
+
 - ALEPH's own 1-prong τ identification (likelihood from dE/dx, shower shapes, HCAL, muon chambers): NIM A 360 Sec. 7.3 and Table 2.
 
 ## 2. What the files offer to identify e, μ, π without EF types
@@ -104,7 +113,7 @@ Apply the good-run list (section 4) to either.
 ## 6. Getting started
 
 - **Setup:** [README, Setup](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/README.md); key4hep stack 2025-05-29.
-- **stage1.py cannot process τ MC:** its MC mode requires `--MCflavour 1-5` and keeps only Z → qq events (class 16 and a quark among the MC particles) from the QQB directory [code](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/stage1.py#L524-L536). Write a file-mode script modelled on [`src/Kspipi_example.py`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/Kspipi_example.py), run as `fccanalysis run <script>.py -i <files> -o <out.root> -j <threads> [-- --doData]` from `src/`. The example already does the converter-collection check, the run list on data, the baseline track selection, per-track dE/dx with hypotheses and pulls, and KBESTM truth per track; its docstring explains each quantity.
+- **stage1.py cannot process τ MC:** its MC mode requires `--MCflavour 1-5` and keeps only Z → qq events (class 16 and a quark among the MC particles) from the QQB directory [code](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/stage1.py#L524-L536). Start from the 1 + 1-prong example below, or write a file-mode script modelled on [`src/Kspipi_example.py`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/Kspipi_example.py), run as `fccanalysis run <script>.py -i <files> -o <out.root> -j <threads> [-- --doData]` from `src/`. `Kspipi_example.py` already does the converter-collection check, the run list on data, the baseline track selection, per-track dE/dx with hypotheses and pulls, and KBESTM truth per track; its docstring explains each quantity.
 - **Helpers to reuse** [code]:
 
 | Need | Helper |
@@ -113,11 +122,12 @@ Apply the good-run list (section 4) to either.
 | Track sign convention for vertex fits | [`flipD0_copy`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer.h#L965-L989) |
 | dE/dx per track | [`AlephVars::trackDedx`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer_alephvars.h#L62-L106) |
 | Truth per track | [`AlephVars::trackBestMatchTruth`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer_alephvars.h#L127-L181) |
-| Track → EF object (for the bias study) | [`AlephTrkAux::rpIndexByTrack`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer_trkaux.h#L158-L174) |
+| Track → EF object (to compare with the EF types) | [`AlephTrkAux::rpIndexByTrack`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer_trkaux.h#L158-L174) |
 | Run selection | [`run_list.filter_runs`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/run_list.py#L99-L140) |
 | Class bits | [`sel_class_filter`, `bitsetToIndices`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer.h#L131-L154) |
 
-- **A dedicated 1 + 1-prong example** (`src/Ztautau_example.py`: run list, track preselection, thrust hemispheres, per-track dE/dx, EF type, calorimeter matching, true τ decay mode) is being validated and will be linked here.
+- **1 + 1-prong example:** [`src/Ztautau_example.py`](https://github.com/defranchis/ntuple-production/blob/31404cc9e58a8be882bf49f174836dd0d838cec9/src/Ztautau_example.py), helpers in [`src/analyzer_ztautau_example.h`](https://github.com/defranchis/ntuple-production/blob/31404cc9e58a8be882bf49f174836dd0d838cec9/src/analyzer_ztautau_example.h), [README section](https://github.com/defranchis/ntuple-production/blob/31404cc9e58a8be882bf49f174836dd0d838cec9/src/README.md#z--ττ-one-prong-example-ztautau_examplepy) (fork branch `ztautau_example`, not yet on main). Selection: good-run list (data), event class 15 or 24, baseline tracks, thrust hemispheres, exactly one track per hemisphere. Output per prong: kinematics, d0/z0 w.r.t. the beam spot, all wire and pad dE/dx variables (as stage1's `trk_dEdx_*`), EF type, truth; per hemisphere the EF neutral energy and, in simulation, the τ decay mode. Run from `src/`: `fccanalysis run Ztautau_example.py -i <in.root> -o <out.root> -j 8 [-- --doData]`. [code]
+- In the τ simulation (ZM4000.86) 70.5 % of the true 1 + 1 events (section 5) pass this selection; 8.5 % fail the class requirement and 21.0 % the one-track-per-hemisphere requirement, almost all through extra tracks, mostly electrons from photon conversions. [measured]
 - **A 3-prong Z → ττ script** (`src/stage1_Ztautau.py`, `src/analyzer_ztautau.h`) is on the fork branch [`ztautau_vtx3`](https://github.com/defranchis/ntuple-production/tree/ztautau_vtx3/src). Reusable: file-mode input/output, run list, the cut on visible energy relative to 2·`EVT_Ebeam`, per-constituent dE/dx and truth through `pfcand_trackIdx`. Caveats [code]: it calls `AlephSelection::jet_has_ee_pair`, which is not defined, so it does not compile as pushed; several helpers define "charged" through EF types 0–2; it applies no class filter.
 
 ## 7. Known data/simulation differences that matter here
