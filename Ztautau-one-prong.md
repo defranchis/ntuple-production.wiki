@@ -14,15 +14,15 @@ Code links point to [aleph-flavour-lab/ntuple-production](https://github.com/ale
 | R_I, R_T, R_L | ALEPH electron estimators: dE/dx, transverse and longitudinal shower shape |
 | NIM A 360 | ALEPH performance paper, Nucl. Instrum. Meth. A 360 (1995) 481 (preprint CERN-PPE/94-170) |
 
-## 1. Why the EF types bias dE/dx
+## 1. Why the EF types may bias dE/dx
 
-- EF types: 0 charged hadron, 1 electron, 2 muon, 3 track of an ALEPH V0, 4 photon, 5 neutral hadron, 7 LCAL, 8 SiCAL; 6 never occurs. [code](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer.h#L549-L553)
-- **Type 1 = the ALEPH electron ID**: p > 2 GeV, R_I > −2.5 (wire dE/dx, ≥ 50 isolated wire samples), plus cuts on R_T and R_L. [docs: NIM A 360 Sec. 6.1–6.2; its use in the energy flow: Sec. 10]. Requiring or vetoing type 1 cuts on wire dE/dx; type 0 ("charged, neither e nor μ") is biased too.
-- **Type 2 = muon ID** from the HCAL tube pattern and the muon chambers, no dE/dx. [docs: NIM A 360 Sec. 7]
+- Each charged EF object is labelled charged hadron (type 0), electron (1), muon (2) or track of an ALEPH V0 (3). [code](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer.h#L549-L553)
+- **Electron (type 1):** according to the ALEPH documentation this is the ALEPH electron ID, which combines calorimeter shower shapes with a cut on the wire dE/dx (estimator R_I > −2.5). [docs: NIM A 360 Sec. 6 and 10] If so, requiring or vetoing type 1 cuts on the wire dE/dx, and type 0 ("neither e nor μ") is biased as well.
+- **Being checked:** in the τ simulation the electron type shows no visible cut on the wire dE/dx stored in the files (`dEdxWiresPID`). Why, and whether data behave differently, is under study; this section will be updated. [preliminary]
+- **Muon (type 2):** HCAL tube pattern and muon chambers, no dE/dx. [docs: NIM A 360 Sec. 7]
+- The documented R_I uses wire samples only, so the pad dE/dx is the natural cross-check. [docs; inferred]
 - Lepton types appear only above about 1 GeV. [docs: [Kspipi_example.py docstring](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/Kspipi_example.py#L56-L64)]
-- NIM A 360 defines R_I from the wire samples [docs: Sec. 6.1], so the pad dE/dx should be a measurement the EF electron ID does not cut on [inferred]. How far pads and wires are correlated has not been measured.
-- EF type versus truth in the τ MC, tracks with p > 2 GeV, truth = highest-weight charged MC link [measured; ZM4000.86, 3000 class-15 events / ZM4000.87, 20k events]: true e → type 1 in 87 / 86 %; true μ → type 2 in 95 / 95 %; true π → type 1 in 1.35 / 1.45 %, type 2 in 1.15 / 1.01 %.
-- ALEPH's own 1-prong τ ID (likelihood from dE/dx, R_T, R_L, HCAL, muon chambers) and its efficiencies: NIM A 360 Sec. 7.3 and Table 2.
+- ALEPH's own 1-prong τ identification (likelihood from dE/dx, shower shapes, HCAL, muon chambers): NIM A 360 Sec. 7.3 and Table 2.
 
 ## 2. What the files offer to identify e, μ, π without EF types
 
@@ -117,11 +117,15 @@ Apply the good-run list (section 4) to either.
 | Run selection | [`run_list.filter_runs`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/run_list.py#L99-L140) |
 | Class bits | [`sel_class_filter`, `bitsetToIndices`](https://github.com/aleph-flavour-lab/ntuple-production/blob/f20412e283789d17f74eb181471408344d2f1f65/src/analyzer.h#L131-L154) |
 
+- **A dedicated 1 + 1-prong example** (`src/Ztautau_example.py`: run list, track preselection, thrust hemispheres, per-track dE/dx, EF type, calorimeter matching, true τ decay mode) is being validated and will be linked here.
 - **A 3-prong Z → ττ script** (`src/stage1_Ztautau.py`, `src/analyzer_ztautau.h`) is on the fork branch [`ztautau_vtx3`](https://github.com/defranchis/ntuple-production/tree/ztautau_vtx3/src). Reusable: file-mode input/output, run list, the cut on visible energy relative to 2·`EVT_Ebeam`, per-constituent dE/dx and truth through `pfcand_trackIdx`. Caveats [code]: it calls `AlephSelection::jet_has_ee_pair`, which is not defined, so it does not compile as pushed; several helpers define "charged" through EF types 0–2; it applies no class filter.
 
 ## 7. Known data/simulation differences that matter here
 
+Traps of every kind (indices, signs, units, sentinels, truth) are collected in [Conventions and pitfalls](Conventions-and-pitfalls).
+
 - dE/dx: see [dE/dx, Data and simulation](dEdx#data-and-simulation).
+- **Photons and π⁰ (for ρ → ππ⁰ and other modes with π⁰):** the reconstructed π⁰ → γγ peak in data sits 3–5 % below the simulation in the barrel, because the simulation's photon energy correction overshoots the true energy; EF neutral hadrons are mostly spurious (about 0.4 per τ → 3-prong hemisphere whatever the true content); the neutral multiplicity is poorly simulated. Details and numbers: [Conventions and pitfalls, Photons](Conventions-and-pitfalls#photons-and-other-neutral-objects). [measured]
 - Track χ²/ndf is about 17 % higher in data than in the simulation (the simulated TPC coordinates are more precise than the assigned errors assume); the baseline cut χ²/ndf ≤ 10 removes 0.44 % of data and 0.34 % of simulated tracks. [measured]
 - **No calorimeter clusters in high-multiplicity events of the Y15224 data:** in events with class 6 (≥ 8 good tracks) and without class 15 or 24, 98.5–98.8 % have no ECAL and no HCAL clusters; the photons are still there, without a cluster. ZD data (MINI 205) and the simulation are not affected. This concerns only 0.27 % of the τ MC events, but any cluster-based variable in hadronic or high-multiplicity control samples. [measured] Probably the Mini-DST version 202 lacks the compressed calorimeter banks in those events [inferred from the converter source].
 

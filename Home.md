@@ -3,5 +3,6 @@ Notes for users of [aleph-flavour-lab/ntuple-production](https://github.com/alep
 | Page | Content |
 |---|---|
 | [Ztautau one prong](Ztautau-one-prong) | Z → ττ with two 1-prong decays and e/μ/π identification without the energy-flow types: samples, event selection, truth, how to start |
-| [Tracks, PF candidates and truth](Tracks-PF-candidates-and-truth) | track ↔ energy-flow object links, track conventions and preselection, truth matching, sentinel values |
-| [dE/dx](dEdx) | dE/dx collections, access from tracks and PF candidates, simulation, known data/simulation differences |
+| [Tracks, PF candidates and truth](Tracks-PF-candidates-and-truth) | track ↔ energy-flow object links, track conventions and preselection, truth matching |
+| [dE/dx](dEdx) | dE/dx collections and every dE/dx variable in the ntuples, access from tracks and PF candidates, simulation, known data/simulation differences |
+| [Conventions and pitfalls](Conventions-and-pitfalls) | indices and links, signs, units, reference points, sentinels, photons and neutral objects, truth, samples, running the code |

@@ -1,4 +1,4 @@
-How tracks, energy-flow objects (PF candidates) and simulation truth are connected in the ALEPH EDM4hep files and in the ntuple-production code. Code links point to [aleph-flavour-lab/ntuple-production](https://github.com/aleph-flavour-lab/ntuple-production) at commit `f20412e` (main, 2026-11-05).
+How tracks, energy-flow objects (PF candidates) and simulation truth are connected in the ALEPH EDM4hep files and in the ntuple-production code. Code links point to [aleph-flavour-lab/ntuple-production](https://github.com/aleph-flavour-lab/ntuple-production) at commit `f20412e` (main, 2026-11-05). Traps are collected in [Conventions and pitfalls](Conventions-and-pitfalls).
 
 **Status tags:** **[code]** read in the code at the link · **[docs]** from the cited document · **[measured]** counted on files.
 EF = ALEPH energy flow; ALPHA = ALEPH analysis package; KBESTM = ALPHA's best track → MC-particle match.
@@ -51,11 +51,6 @@ There is no RecoParticle → MCParticle link: truth of a PF candidate goes throu
 - PDG signs: +11 = e⁻, +211 = π⁺.
 - (run, event) is not unique across simulated files: key events by (file, run, event). [measured]
 
-## Sentinel values
+## Sentinel values and other traps
 
-| Value | Where |
-|---|---|
-| −999 | `trk_dEdx_*`, `trk_true*`, other `AlephVars` outputs: not available |
-| −9 | `pfcand_d0/z0`, covariances, `pfcand_dEdx_*` for neutrals (inside the physical d0/z0 range) |
-| −1 | `pfcand_trackIdx`, leg dE/dx, χ², hit numbers, `*_origIdx`: no track / missing |
-| 0 | `trk_truePdg`: no KBESTM match |
+Sentinel values, sign conventions, reference points and the other easy mistakes are collected in [Conventions and pitfalls](Conventions-and-pitfalls).
