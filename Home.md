@@ -6,3 +6,4 @@ Notes for users of [aleph-flavour-lab/ntuple-production](https://github.com/alep
 | [Tracks, PF candidates and truth](Tracks-PF-candidates-and-truth) | track ↔ energy-flow object links, track conventions and preselection, truth matching |
 | [dE/dx](dEdx) | dE/dx collections and every dE/dx variable in the ntuples, access from tracks and PF candidates, simulation, known data/simulation differences |
 | [Conventions and pitfalls](Conventions-and-pitfalls) | indices and links, signs, units, reference points, sentinels, photons and neutral objects, truth, samples, running the code |
+| [D* kaon list](Dstar-kaon-list) | kaons of D*⁺ → D⁰π⁺, D⁰ → K⁻π⁺ selected without dE/dx: producer, one row per kaon track with its dE/dx and MC truth, MC purity against momentum |
